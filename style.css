@@ -1,0 +1,464 @@
+@font-face {
+  font-family: Geist;
+  src: url(fonts/Geist-Regular.ttf) format('truetype');
+  font-display: swap;
+}
+@font-face {
+  font-family: Geist;
+  src: url(fonts/Geist-SemiBold.ttf) format('truetype');
+  font-weight: 600 800;
+  font-display: swap;
+}
+:root {
+  --ink: #181d1e;
+  --body: #343b3d;
+  --quiet: #606b70;
+  --line: #dfe5e5;
+  --green: #0b6e4f;
+  --mint: #118869;
+  --pink: #d9517c;
+  --mono: 'SF Mono', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, h3, h4, figure, p { margin: 0 }
+body {
+  background: #fff;
+  color: var(--body);
+  font: 17px/1.6 Geist, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.sr {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+button, summary, a, input { cursor: pointer; touch-action: manipulation }
+button {
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+:focus-visible { outline: 3px solid var(--green); outline-offset: 4px }
+
+html { scroll-padding-top: 78px }
+a { text-decoration: none; color: var(--green) }
+.skip { position: fixed; top: -100px; left: 10px; background: white; z-index: 6; padding: 10px }
+.skip:focus { top: 6px }
+.mast { position: sticky; top: 0; background: #fffffff7; border-bottom: 1px solid #e7ecea; z-index: 4 }
+.nav, .home, .links, .download { display: flex; align-items: center }
+.nav { max-width: 1104px; margin: auto; padding: 0 32px; height: 58px; justify-content: space-between; font-size: 14px }
+.home { color: var(--ink); font-size: 21px; letter-spacing: -.04em; font-weight: 600; gap: 8px }
+.home img { width: 29px; height: auto }
+.links { gap: clamp(14px,2.3vw,32px) }
+.links a { padding-block: 16px; color: #515e5a }
+.links a[aria-current], .links a:hover { color: var(--green); text-decoration: underline; text-underline-offset: 6px }
+.download { font-weight: 600; gap: 7px; padding-block: 10px }
+.menu { display: none }
+main { margin: auto; width: min(1040px, 100% - 64px) }
+section, details, footer { max-width: 760px; margin-inline: auto }
+.wide { width: min(1040px, 100vw - 64px); position: relative; left: 50%; transform: translateX(-50%) }
+header { text-align: center; margin: clamp(27px,4.5vh,52px) 0 29px }
+h1, h2, h3, h4, strong, b { color: var(--ink); font-weight: 600 }
+h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance }
+h1 { color: #16231f; font-size: clamp(52px,5.25vw,72px); line-height: 1.04; letter-spacing: -.064em }
+header p { margin: 10px 0 11px; font-size: clamp(21px,2.1vw,28px); letter-spacing: -.036em; line-height: 1.25 }
+.byline { display: inline-flex; align-items: center; gap: 11px; font-size: 15px; letter-spacing: -.015em }
+.byline span { display: flex; align-items: center; gap: 11px }
+.byline span::before { content: ""; display: block; height: 14px; width: 1px; background: #9fbcb0 }
+.byline:hover,.download:hover { text-decoration: underline; text-underline-offset: 4px }
+h2 { font-size: clamp(30px, 3vw, 36px); margin-bottom: 18px; letter-spacing: -.046em }
+h3 { font-size: 23px; margin-bottom: 10px; letter-spacing: -.035em }
+h4 { letter-spacing: -.02em }
+section { margin-top: 56px }
+section > h3 { margin-top: 38px }
+section > h2 + h3 { margin-top: 24px }
+p { letter-spacing: -.008em; text-wrap: pretty }
+p + p, details table + p { margin-top: 13px }
+.lead { font-size: 21px; letter-spacing: -.02em; line-height: 1.48; color: var(--ink) }
+.note, figcaption { font-size: 14px; line-height: 1.5; color: var(--quiet); margin-top: 10px; text-wrap: pretty }
+.teaser { max-width: min(100%, max(770px, (100vh - 355px) * 1.77778)); margin-inline: auto }
+/* The poster is also the play target. The regular video controls take over on play. */
+.screen { position: relative }
+video { display: block; background: #161919; width: 100%; border-radius: 7px; aspect-ratio: 16/9 }
+.screen video, #play { border-radius: 10px }
+#play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 2.7% 3%;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 36px;
+  color: white;
+  background: linear-gradient(transparent 72%, rgba(12,9,4,.45));
+}
+#play svg { width: 36px; height: 36px; transition: transform .18s }
+#play time { color: #fff; font: 14px/36px var(--mono); opacity: .9 }
+.chapters {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 clamp(24px,4vw,52px);
+  margin-top: 5px;
+}
+.chapters button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.3;
+  padding: 13px 0;
+}
+.chapters time { font: 12px var(--mono); color: var(--quiet) }
+.chapters [aria-current], .chapters [aria-current] time { color: var(--green); font-weight: 600 }
+
+
+.teaser figcaption { text-align: center; margin: 0 auto; font-size: 13px }
+.teaser + section { margin-top: 46px }
+.clip { position: relative }
+.clip button { position: absolute; inset: 0; padding: 13px; display: grid; place-items: end start; border-radius: 7px }
+.clip button svg { width: 35px; height: 35px; filter: drop-shadow(0 2px 6px #0005); transition: transform .18s }
+.summaryresults, .conditions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 36px;
+  margin-top: 27px;
+  border-block: 1px solid var(--line);
+  padding: 24px 0 20px;
+}
+.summaryresults { text-align: center }
+.summaryresults > div { display: flex; flex-direction: column; gap: 5px; color: var(--ink); font-size: 16px; font-weight: 600 }
+.summaryresults strong { font-size: 52px; letter-spacing: -.055em; line-height: 1.12; color: var(--green); font-variant-numeric: tabular-nums }
+.summaryresults small { font-size: .59em; color: #65726f; letter-spacing: -.035em; font-weight: 400 }
+.summaryresults strong + span { font-size: 15px; color: var(--body); font-weight: 400 }
+.summaryresults figcaption, .conditions figcaption { grid-column: 1/-1; text-align: center; text-wrap: balance }
+.split, .push { display: grid; grid-template-columns: 1fr 1.54fr; gap: 4.5%; align-items: center; margin-top: 25px }
+.split > div, .push > div { padding-bottom: 18px }
+.split p, .push p { font-size: 16px }
+.methodVideo { grid-template-columns: 1.54fr 1fr; margin-top: 38px }
+.comparison { padding: 15px 8px 24px; border-block: 1px solid var(--line) }
+.comparison { margin-top: 24px }
+.switch { display: flex; justify-content: center; gap: 26px }
+.switch button {
+  padding: 9px 2px;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--quiet);
+}
+.switch button[aria-pressed=true] { color: var(--green); border-color: var(--green); font-weight: 600 }
+.paths, .paired, .figures { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 36px; align-items: center }
+.paths { margin: 24px 0 14px }
+.route { display: flex; flex-direction: column; align-items: center; gap: 3px; font: 14px var(--mono) }
+.route svg { width: 100%; height: auto }
+.route path { fill: none; stroke: #a4b1b3; stroke-width: 3.5 }
+.route circle { fill: var(--mint); stroke: white; stroke-width: 2.5 }
+.route .origin { fill: #555; stroke: none }
+.route rect { fill: var(--pink) }
+.key { display: flex; justify-content: center; gap: 22px; color: var(--quiet); font-size: 14px }
+.key span { display: inline-flex; align-items: center; gap: 7px }
+.key span::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--mint) }
+.key span + span::before { background: var(--pink) }
+.comparison .key span + span::before { width: 17px; height: 5px; border-radius: 6px }
+#explain { text-align: center; margin: 10px auto 0; font-size: 15px; color: var(--body); text-wrap: balance }
+
+/* Keep denominators in every column, including on small screens. */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  border-block: 1px solid #a4aeb0;
+  margin-top: 22px;
+  font-size: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+td, th { padding: 9px 10px }
+thead { border-bottom: 1px solid #bdc6c7; line-height: 1.35 }
+thead th { color: var(--ink); font-weight: 600; font-size: 15px }
+thead tr + tr th { font-size: 14px; color: var(--quiet); font-weight: 400; border-top: 1px solid var(--line) }
+tbody tr + tr { border-top: 1px solid #edf0f0 }
+th[scope=row], th[rowspan], .sim thead th:first-child { text-align: left }
+th[scope=row] { font-weight: 400; color: var(--ink) }
+#results td { width: 19% }
+#simulation details tr th:first-child { text-align: left }
+#results td:nth-child(odd), #results thead tr + tr th:nth-child(even), .sim td:last-child, .sim th:last-child {
+  color: var(--green);
+  font-weight: 600;
+}
+#results td:nth-child(4), #results thead th[colspan] + th, #results thead tr + tr th:nth-child(3) { border-left: 1px solid var(--line) }
+.paired { grid-template-columns: .93fr 1.07fr; gap: 28px; margin-top: 38px }
+.paired p:not(.note) { font-size: 16px }
+.paired figcaption { text-align: center; font-size: 13px; margin-top: 7px }
+.human video { aspect-ratio: 8/3 }
+.paired.sim { margin-top: 24px; align-items: start }
+.sim table { margin: 0; font-size: 15px }
+.sim td, .sim th { padding: 8px 5px }
+.sim .note { font-size: 13px }
+details { margin-top: 32px; border-block: 1px solid var(--line) }
+summary {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  list-style: none;
+  color: var(--green);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.018em;
+}
+summary::-webkit-details-marker { display: none }
+summary::after { content: "+"; font-size: 24px; font-weight: 400; line-height: 1 }
+details[open] summary::after { content: "−" }
+details[open] { padding-bottom: 32px }
+details h3 { margin-top: 28px }
+summary + h3 { margin-top: 10px }
+details p { font-size: 16px }
+
+/* A common scale always represents the whole set of trials. */
+.gallery { margin-top: 19px }
+.controls, .barrow, .task figcaption { display: flex; justify-content: space-between; align-items: center }
+.controls { border-bottom: 1px solid var(--line); margin-bottom: 18px }
+.controls .switch { gap: 22px }
+.controls .switch button { margin-bottom: -1px }
+#galleryToggle { color: var(--green); font-size: 14px; font-weight: 600; padding-block: 8px }
+#galleryToggle:hover { text-decoration: underline; text-underline-offset: 3px }
+.tasks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px }
+.task { display: flex; flex-direction: column }
+.task figcaption { margin: 14px 0; flex-wrap: wrap; gap: 5px; align-items: baseline }
+.task h3 { font-size: 20px; margin: 0 }
+.task figcaption span { font: 12px var(--mono) }
+.task figcaption p { width: 100% }
+.bars { margin-top: auto }
+.barrow { gap: 10px; line-height: 1.65; font-size: 14px }
+.barrow span { width: 64px }
+.barrow > i { flex: 1; height: 8px; background: #eef1ef; border-radius: 2px }
+.barrow i i { display: block; background: #99a4a0; height: 100%; border-radius: inherit; transition: width .3s ease }
+.barrow b { width: 48px; text-align: right; font: 14px var(--mono) }
+.barrow + .barrow { margin-top: 4px }
+.barrow + .barrow i i { background: var(--mint) }
+.barrow + .barrow b, .barrow + .barrow span { color: var(--green); font-weight: 600 }
+.gallery .note { margin: 0 }
+.gallery #setupNote { margin-top: 20px }
+.conditions { margin-top: 23px; border: 0; padding: 0 }
+.conditions h4 { margin-bottom: 12px; font-size: 16px }
+.humanDemo { margin: 24px 0 20px }
+.push { grid-template-columns: 1.44fr 1fr; gap: 5%; margin-top: 36px }
+.push-t video { aspect-ratio: 1 }
+.push-t button { padding: 8px }
+.push-t button svg { width: 28px; height: 28px }
+caption { text-align: left; margin-bottom: 8px; font-weight: 600; font-size: 15px }
+
+/* The paths are drawn from the measured side view in trajectories.js. */
+.trajectory { margin: 25px 0; padding: 15px 6% 22px; border-block: 1px solid var(--line) }
+.trajectory figcaption { text-align: center; text-wrap: balance }
+.experiment { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center; margin: 6px 0 }
+#trace { display: block; width: 100%; max-height: 310px; margin: auto }
+.curve { fill: none; stroke-linecap: round; stroke-linejoin: round }
+#pathA { stroke: var(--mint); stroke-width: 3 }
+#pathB { stroke: #333941; stroke-width: 2.7; stroke-dasharray: 1 5 }
+.values { font-variant-numeric: tabular-nums; padding-right: 8px }
+.values span { font-size: 15px }
+#gapOut { display: block; font-size: 44px; line-height: 1.2; letter-spacing: -.05em; color: var(--green); font-weight: 600 }
+.values table { margin-top: 14px }
+.values th, .values td { padding: 8px 1px; text-align: right }
+.values th:first-child { text-align: left }
+.values tbody tr:first-child th { color: var(--green); font-weight: 600 }
+.trajectory label, .ticks { display: flex; align-items: center; justify-content: space-between; font-size: 14px }
+#readout { color: var(--green); font-weight: 600 }
+#elapsed { width: 100%; height: 32px; margin: 0; accent-color: var(--green); display: block; touch-action: pan-y }
+.ticks button { padding: 4px 0 9px; color: var(--quiet); font: 13px var(--mono) }
+.ticks [aria-pressed=true] { font-weight: 600; color: var(--green) }
+.paperfig { width: 100%; display: block; height: auto; margin: 0 auto 25px }
+#analysis > .switch { margin-top: 14px }
+#detail { margin-top: 18px }
+.files { display: flex; gap: 16px 36px; flex-wrap: wrap }
+.files a { display: flex; align-items: baseline; gap: 8px; font-weight: 600; font-size: 16px; padding-block: 5px }
+.files a:hover { text-decoration: underline; text-underline-offset: 4px }
+.files span { font-size: 13px; font-weight: 400; color: var(--quiet) }
+#definition { margin-top: 16px }
+.figures { margin: 20px 0; text-align: center }
+.figures img { width: 100%; display: block; height: auto }
+.readings { display: flex; justify-content: center; gap: 16px; font-size: 14px; font-variant-numeric: tabular-nums }
+.readings span:last-child b { color: var(--green) }
+footer {
+  margin-top: 50px;
+  padding: 20px 0 40px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  font-size: 13px;
+}
+footer a { text-decoration: none; color: var(--green); white-space: nowrap; padding-block: 8px }
+@media (hover:hover) {
+  .chapters button:hover, .chapters button:hover time, .switch button:hover { color: var(--green) }
+  footer a:hover, summary:hover { text-decoration: underline; text-underline-offset: 4px }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .clip button:hover svg, #play:hover svg { transform: scale(1.08) }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barrow i i, .clip button svg, #play svg { transition: none }
+}
+@media (max-height:840px) and (min-width:801px) {
+  header { margin: 22px 0 }
+  h1 { font-size: 52px }
+  header p { font-size: 22px; margin: 6px 0 }
+  .teaser { max-width: min(100%, max(700px, (100vh - 286px) * 1.77778)) }
+}
+@media (max-width:940px) {
+  .split, .methodVideo { grid-template-columns: 1fr 1.2fr; gap: 28px }
+  .methodVideo { grid-template-columns: 1.2fr 1fr }
+  .tasks { gap: 14px }
+  .task h3 { font-size: 18px }
+  .task figcaption span { font-size: 11px }
+  .barrow { gap: 6px }
+  .nav { padding: 0 22px }
+}
+@media (max-width:820px) {
+  .mast { background: white }
+  .nav { height: 52px; padding: 0 20px }
+  .home { font-size: 19px }
+  .home img { width: 25px }
+  .menu { display: flex; align-items: center; gap: 7px; order: 3; margin-left: 22px; padding-block: 12px }
+  .menu::after { content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg) }
+  .expanded .menu::after { transform: translateY(2px) rotate(225deg) }
+  .download { margin-left: auto }
+  .links { display: none; position: absolute; top: 100%; left: 0; width: 100%; background: white; border-block: 1px solid var(--line); padding: 8px 20px 13px; box-shadow: 0 14px 14px #12271f09 }
+  .expanded .links { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px }
+  .links a { padding: 11px 0 }
+  .split, .methodVideo { display: flex; flex-direction: column; gap: 18px; align-items: stretch }
+  .split > div, .push > div { padding: 0 }
+  .methodVideo figure { order: 2 }
+  .split figure { width: min(100%,620px); margin-inline: auto }
+  .task figcaption span { display: none }
+  .wide { width: 100%; left: 0; transform: none }
+  .summaryresults, .conditions { column-gap: 22px }
+}
+@media (max-width:780px) {
+  .paired { grid-template-columns: 1fr; gap: 18px }
+  .paired figure { width: min(100%,530px); margin: auto }
+  .sim .note { font-size: 14px }
+  .chapters { gap: 0 22px }
+  .chapters button { font-size: 14px; gap: 6px }
+  .paths, .figures { gap: 16px }
+  .readings { gap: 10px; font-size: 13px }
+}
+@media (max-width:630px) {
+  main { width: calc(100% - 40px) }
+  body { font-size: 16px; line-height: 1.55 }
+  header { margin: 35px 0 23px }
+  h1 { font-size: clamp(32px, 9vw, 42px) }
+  header p { margin-top: 9px; font-size: clamp(16px,4.4vw,19px) }
+  .teaser { max-width: none; margin-inline: -8px }
+  .screen video, #play { border-radius: 6px }
+  #play { padding: 14px; gap: 9px; line-height: 28px; font-size: 14px; background: linear-gradient(transparent 62%,rgba(12,9,4,.5)) }
+  #play svg { height: 28px; width: 28px }
+  #play time { font: 12px/28px var(--mono) }
+  .chapters { gap: 0; justify-content: space-evenly; margin-top: 0 }
+  .chapters button { font-size: 13px; padding: 12px 4px; flex-direction: column-reverse; align-items: center; gap: 4px; min-width: 21% }
+  .chapters time { font-size: 11px }
+  section { margin-top: 36px }
+  .teaser figcaption { font-size: 12px; max-width: 94%; text-wrap: balance }
+  .teaser + section { margin-top: 30px }
+  h2 { font-size: 26px; margin-bottom: 12px }
+  h3 { font-size: 20px }
+  .comparison { margin-top: 16px }
+  .switch { gap: 18px }
+  .switch button { font-size: 14px }
+  .paths { margin: 18px 0 12px; gap: 10px }
+  .route { font-size: 12px }
+  .route path { stroke-width: 5 }
+  .route rect { height: 10px }
+  .route circle:not(.origin) { r: 11px }
+  .key { font-size: 13px; gap: 16px }
+  #explain { font-size: 14px }
+  .figures { grid-template-columns: 1fr; gap: 26px }
+  .figures img { max-width: 360px; margin: auto }
+  .paired, details { margin-top: 26px }
+  table, .sim table { font-size: clamp(12px,3.5vw,15px); margin-top: 16px }
+  td, th { padding: 9px 2px }
+  thead th, thead tr + tr th { font-size: clamp(11px,3.1vw,14px); white-space: nowrap }
+  .note { font-size: 13px }
+  summary { font-size: 16px }
+
+  footer { margin-top: 32px; padding: 14px 0 22px; font-size: 12px }
+}
+
+@media (max-width:730px) {
+  .tasks, .push { grid-template-columns: 1fr; gap: 30px }
+  .tasks { max-width: 480px; margin-inline: auto }
+  .task h3 { font-size: 20px }
+  .task figcaption { margin: 12px 0; gap: 3px }
+  .task figcaption span { display: inline }
+  .barrow { gap: 10px }
+  .push { gap: 16px }
+  .push figure { width: min(100%, 310px); margin: auto }
+  .push figcaption { text-align: center }
+  .files { flex-direction: column; gap: 0 }
+  .files a { justify-content: space-between; padding: 10px 0 }
+}
+@media (max-width:630px) {
+  html { scroll-padding-top: 68px }
+  .nav { font-size: 13px }
+  .download { gap: 5px }
+  h1 { font-size: clamp(38px,10.5vw,52px) }
+  header { margin: 27px 0 21px }
+  header p { margin: 7px 0; font-size: clamp(16px,4.65vw,22px) }
+  .byline { font-size: clamp(11.5px,3vw,14px); gap: 6px; line-height: 1.4 }
+  .byline span { gap: 6px }
+  .byline span::before { height: 11px }
+  .lead { font-size: 18px }
+  .summaryresults { column-gap: 12px; margin-top: 21px; padding: 19px 0 }
+  .summaryresults > div { font-size: 14px; line-height: 1.35; text-wrap: balance }
+  .summaryresults strong { font-size: 39px }
+  .summaryresults strong + span { font-size: 13px; text-wrap: balance }
+  .summaryresults figcaption, figcaption { font-size: 13px }
+  .summaryresults figcaption { margin-top: 6px }
+  .split { margin-top: 18px }
+  section > h3, .methodVideo, .push { margin-top: 29px }
+  .comparison { padding: 7px 0 18px }
+  .clip button { padding: 10px }
+  .clip button svg { width: 30px; height: 30px }
+  .controls .switch { gap: 13px }
+  #galleryToggle { font-size: 13px }
+  .conditions { grid-template-columns: 1fr; gap: 18px }
+  .conditions h4 { margin-bottom: 6px }
+  .conditions figcaption { margin-top: 0 }
+  .trajectory { padding: 6px 0 16px; margin-block: 20px }
+  .experiment { grid-template-columns: 1fr; gap: 0; margin: 0 0 14px }
+  #trace { max-height: 244px }
+  .values { padding: 0; font-size: 14px }
+  .values span { font-size: 14px }
+  #gapOut { font-size: 26px; display: inline; float: right; line-height: 1 }
+  .values table { margin-top: 10px; font-size: 14px }
+  .values td, .values th { padding: 5px 0 }
+  .values thead th { font-size: 13px }
+  .ticks button { font-size: 12px; padding: 6px 2px 10px }
+}
+@media (max-width:375px) {
+  .nav { padding: 0 14px }
+  .menu { margin-left: 14px }
+  .home { gap: 5px }
+  .byline { flex-direction: column; gap: 1px; font-size: 13px }
+  .byline span::before, .download svg { display: none }
+  .chapters button { padding-inline: 1px }
+  .controls .switch { gap: 9px }
+  .switch button { font-size: 13px }
+  #galleryToggle { font-size: 12px }
+  .files a { font-size: 15px }
+  .files span { font-size: 12px }
+}

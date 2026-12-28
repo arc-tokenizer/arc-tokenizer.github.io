@@ -1,0 +1,69 @@
+experiment,task_or_setting,metric,unit,method,value,trials_or_episodes,notes
+Single task,Earbud insertion,Full successes,count,ACT-style,12,36,618 training demonstrations
+Single task,Earbud insertion,Mean rubric progress,percent,ACT-style,65.0,36,Mean fraction of rubric points
+Single task,Earbud insertion,Full successes,count,ARC,18,36,618 training demonstrations
+Single task,Earbud insertion,Mean rubric progress,percent,ARC,75.6,36,Mean fraction of rubric points
+Single task,Stationery narrow,Full successes,count,ACT-style,14,36,260 training demonstrations
+Single task,Stationery narrow,Mean rubric progress,percent,ACT-style,77.8,36,Mean fraction of rubric points
+Single task,Stationery narrow,Full successes,count,ARC,24,36,260 training demonstrations
+Single task,Stationery narrow,Mean rubric progress,percent,ARC,91.0,36,Mean fraction of rubric points
+Single task,Stationery wide,Full successes,count,ACT-style,3,36,260 training demonstrations
+Single task,Stationery wide,Mean rubric progress,percent,ACT-style,56.9,36,Mean fraction of rubric points
+Single task,Stationery wide,Full successes,count,ARC,19,36,260 training demonstrations
+Single task,Stationery wide,Mean rubric progress,percent,ARC,86.8,36,Mean fraction of rubric points
+Single task,Towel folding,Full successes,count,ACT-style,5,36,476 training demonstrations
+Single task,Towel folding,Mean rubric progress,percent,ACT-style,41.4,36,Mean fraction of rubric points
+Single task,Towel folding,Full successes,count,ARC,16,36,476 training demonstrations
+Single task,Towel folding,Mean rubric progress,percent,ARC,71.9,36,Mean fraction of rubric points
+Multitask,Earbud insertion,Full successes,count,ACT-style,0,12,One policy per method across three tasks
+Multitask,Earbud insertion,Full successes,count,ARC,6,12,One policy per method across three tasks
+Multitask,Stationery,Full successes,count,ACT-style,4,12,One policy per method across three tasks
+Multitask,Stationery,Full successes,count,ARC,7,12,One policy per method across three tasks
+Multitask,Towel folding,Full successes,count,ACT-style,1,12,One policy per method across three tasks
+Multitask,Towel folding,Full successes,count,ARC,6,12,One policy per method across three tasks
+Execution speed,Stationery narrow 1x,Full successes,count,ACT-style,14,36,Same checkpoints at both playback speeds
+Execution speed,Stationery narrow 1x,Full successes,count,ARC,24,36,Same checkpoints at both playback speeds
+Execution speed,Stationery narrow 2x,Full successes,count,ACT-style,7,36,Same checkpoints at both playback speeds
+Execution speed,Stationery narrow 2x,Full successes,count,ARC,23,36,Same checkpoints at both playback speeds
+Human transfer,Stationery swapped cups,Full successes,count,ARC / Robot only,4,36,Cup locations swapped at evaluation
+Human transfer,Stationery swapped cups,Full successes,count,ARC / Robot and human,10,36,Cup locations swapped at evaluation
+LIBERO,Spatial,Success,percent,FAST,31.68,2500,"Autoregressive policy, one training seed"
+LIBERO,Spatial,Success,percent,OAT,62.8,2500,"Autoregressive policy, one training seed"
+LIBERO,Goal,Success,percent,FAST,3.4,2500,"Autoregressive policy, one training seed"
+LIBERO,Goal,Success,percent,OAT,75.8,2500,"Autoregressive policy, one training seed"
+LIBERO,LIBERO-10,Success,percent,FAST,29.36,2500,"Autoregressive policy, one training seed"
+LIBERO,LIBERO-10,Success,percent,OAT,60.32,2500,"Autoregressive policy, one training seed"
+LIBERO,Spatial,Success,percent,Fixed time,65.04,2500,"OAT-DP, one training seed"
+LIBERO,Spatial,Success,percent,ARC,73.36,2500,"OAT-DP, one training seed"
+LIBERO,Goal,Success,percent,Fixed time,83.96,2500,"OAT-DP, one training seed"
+LIBERO,Goal,Success,percent,ARC,83.08,2500,"OAT-DP, one training seed"
+LIBERO,LIBERO-10,Success,percent,Fixed time,62.88,2500,"OAT-DP, one training seed"
+LIBERO,LIBERO-10,Success,percent,ARC,68.2,2500,"OAT-DP, one training seed"
+Push-T,Clean training,Mean peak overlap,percent,DP16,9.5,4500,"Triangle, 30 obstacle layouts, 50 resets, three seeds"
+Push-T,Clean training,Success at 80% overlap,percent,DP16,0.4,4500,"Triangle, 30 obstacle layouts, 50 resets, three seeds"
+Push-T,Clean training,Mean peak overlap,percent,ARC,6.9,4500,"Triangle, 30 obstacle layouts, 50 resets, three seeds"
+Push-T,Clean training,Success at 80% overlap,percent,ARC,0.1,4500,"Triangle, 30 obstacle layouts, 50 resets, three seeds"
+Push-T,Obstacle co-training,Mean peak overlap,percent,DP16,23.6,4500,"Triangle, 30 obstacle layouts, 50 resets, three seeds"
+Push-T,Obstacle co-training,Success at 80% overlap,percent,DP16,3,4500,"Triangle, 30 obstacle layouts, 50 resets, three seeds"
+Push-T,Obstacle co-training,Mean peak overlap,percent,ARC,28,4500,"Triangle, 30 obstacle layouts, 50 resets, three seeds"
+Push-T,Obstacle co-training,Success at 80% overlap,percent,ARC,7.9,4500,"Triangle, 30 obstacle layouts, 50 resets, three seeds"
+Waypoint alignment,Earbuds,Mean RMS separation,cm,Fixed time,4.91,,206 matched pairs
+Waypoint alignment,Earbuds,Mean RMS separation,cm,ARC,4.18,,206 matched pairs
+Waypoint alignment,Towels,Mean RMS separation,cm,Fixed time,8.37,,339 matched pairs
+Waypoint alignment,Towels,Mean RMS separation,cm,ARC,7.82,,339 matched pairs
+Waypoint alignment,Stationery narrow,Mean RMS separation,cm,Fixed time,6.46,,463 matched pairs
+Waypoint alignment,Stationery narrow,Mean RMS separation,cm,ARC,5.74,,463 matched pairs
+Waypoint alignment,Stationery wide,Mean RMS separation,cm,Fixed time,6,,212 matched pairs
+Waypoint alignment,Stationery wide,Mean RMS separation,cm,ARC,5.51,,212 matched pairs
+Rollout geometry,Earbuds,Coverage,percent,ACT-style,12.979,36,All trials
+Rollout geometry,Earbuds,Energy distance,mm,ACT-style,16.62,36,All trials
+Rollout geometry,Earbuds,Coverage,percent,ARC,15.648,36,All trials
+Rollout geometry,Earbuds,Energy distance,mm,ARC,11.05,36,All trials
+Rollout geometry,Towels,Coverage,percent,ACT-style,40.462,36,All trials
+Rollout geometry,Towels,Energy distance,mm,ACT-style,22.92,36,All trials
+Rollout geometry,Towels,Coverage,percent,ARC,45.686,36,All trials
+Rollout geometry,Towels,Energy distance,mm,ARC,14.04,36,All trials
+Rollout geometry,Stationery,Coverage,percent,ACT-style,17.59,25,Unequal mix of speeds
+Rollout geometry,Stationery,Energy distance,mm,ACT-style,7.45,25,Unequal mix of speeds
+Rollout geometry,Stationery,Coverage,percent,ARC,17.69,25,Unequal mix of speeds
+Rollout geometry,Stationery,Energy distance,mm,ARC,9.03,25,Unequal mix of speeds
