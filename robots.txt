@@ -1,4 +1,2 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://arc-tokenizer.github.io/sitemap.xml

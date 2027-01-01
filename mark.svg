@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 32" fill="none" stroke-linecap="round" stroke-width="4"><path d="M3 21Q3 17 5 13 M10 7Q14 4 18 4 M26 4Q30 4 34 7 M39 13Q41 17 41 21" stroke="#128265"/><path d="M3 28h3m6 0h9m6 0h4m6 0h4" stroke="#de6186"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 14 800 572" role="img" aria-label="ARC Tokenizer">
+  <title>ARC Tokenizer</title>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="89.46">
+      <path stroke="#06402E" d="M45 409 A355 355 0 0 1 93.5059 229.8733"/>
+      <path stroke="#0B6E4F" d="M171.3304 137.4577 A355 355 0 0 1 339.5904 59.1776"/>
+      <path stroke="#2F8A6C" d="M460.4096 59.1776 A355 355 0 0 1 628.6696 137.4577"/>
+      <path stroke="#5BA78D" d="M706.4941 229.8733 A355 355 0 0 1 755 409"/>
+    </g>
+    <g stroke-width="60.705">
+      <path stroke="#B8295C" d="M30.6225 555.615 H92.925"/>
+      <path stroke="#E0457B" d="M176.35 555.615 H376.925"/>
+      <path stroke="#EC7AA0" d="M460.35 555.615 H533.125"/>
+      <path stroke="#F4A8C2" d="M616.55 555.615 H769.3775"/>
+    </g>
+  </g>
+</svg>
