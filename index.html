@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Arc Tokenizer: Chunking actions by distance enables robust imitation</title>
-    <meta name="description" content="ARC samples waypoints at equal distances along a robot’s path and records when each waypoint is reached. Watch rollouts and compare the learning targets at two speeds.">
+    <meta name="description" content="Arc Tokenizer samples robot actions at equal distances along a path and records when the gripper reaches each waypoint.">
     <link rel="canonical" href="https://arc-tokenizer.github.io/">
     <meta property="og:url" content="https://arc-tokenizer.github.io/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Arc Tokenizer: Chunking actions by distance enables robust imitation">
-    <meta property="og:description" content="Chunking robot actions by distance. Watch the release film and compare how robots learn from demonstrations at different speeds.">
+    <meta property="og:description" content="How can a robot learn the same motion from demonstrations at different speeds?">
     <meta property="og:image" content="https://arc-tokenizer.github.io/assets/arc_teaser_real.png">
     <meta property="og:image:width" content="2500">
     <meta property="og:image:height" content="770">
@@ -19,9 +19,9 @@
     <meta name="robots" content="noindex, nofollow, noarchive, noimageindex, nosnippet">
     <meta name="theme-color" content="#FFFFFF">
     <link rel="icon" type="image/svg+xml" href="mark.svg?v=blush1">
-    <link rel="stylesheet" href="style.css?v=release1">
+    <link rel="stylesheet" href="style.css?v=flow14">
   </head>
-  <body id="top">
+  <body>
     <a class="skip" href="#abstract">Skip to abstract</a>
     <main>
       <header class="identity">
@@ -83,188 +83,227 @@
       </figure>
 
       <section id="abstract" aria-labelledby="overview">
-        <h2 id="overview">Abstract</h2>
-        <p>Imitation learning policies commonly predict chunks of actions sampled at fixed time intervals, which entangles the geometry of a motion with its speed. As a result, two demonstrations of the same path at different speeds supervise the policy with different targets. To address this, we introduce <strong>Arc Tokenizer (ARC)</strong>, a tokenizer that encodes trajectories as waypoints uniformly spaced in distance, separating motion geometry from execution timing. ARC changes only the action target, making it compatible with existing policies without architecture or objective modifications.</p>
-        <p>We evaluate ARC on the LIBERO simulation benchmark, a multi-embodiment push-T benchmark with a held-out embodiment, and three real-world bimanual manipulation tasks. Compared with time-indexed action chunks in the same policy, ARC roughly doubles task success on the real robot and improves success on LIBERO by up to 8.3 percentage points. It is also more robust to mixed-speed demonstrations, maintains success when executed at twice the speed, keeps its performance when one policy is trained on all three tasks, and enables more transfer during co-training.</p>
+        <div class="section-head">
+          <h2 id="overview">Abstract</h2>
+          <button hidden class="text-action" id="expand" type="button" aria-controls="paper-abstract" aria-expanded="false">Full abstract</button>
+        </div>
+        <p id="summary" hidden>A robot learning to fold a towel can see the same motion at many different speeds. Sampling actions at fixed time intervals turns each variation in speed into a different training target. <strong>Arc Tokenizer (ARC)</strong> samples the motion at equal distances and keeps track of when the robot reaches each point. With the same policy and training loss, success across three real-world tasks rose from <strong>28.7% to 53.7%</strong>.</p>
+        <div id="paper-abstract">
+          <p>Imitation learning policies commonly predict chunks of actions sampled at fixed time intervals, which entangles the geometry of a motion with its speed. As a result, two demonstrations of the same path at different speeds supervise the policy with different targets. To address this, we introduce <strong>Arc Tokenizer (ARC)</strong>, a tokenizer that encodes trajectories as waypoints uniformly spaced in distance, separating motion geometry from execution timing. ARC changes only the action target, making it compatible with existing policies without architecture or objective modifications.</p>
+          <p>We evaluate ARC on the LIBERO simulation benchmark, a multi-embodiment push-T benchmark with a held-out embodiment, and three real-world bimanual manipulation tasks. Compared with time-indexed action chunks in the same policy, ARC roughly doubles task success on the real robot and improves success on LIBERO by up to 8.3 percentage points. It is also more robust to mixed-speed demonstrations, maintains success when executed at twice the speed, keeps its performance when one policy is trained on all three tasks, and enables more transfer during co-training.</p>
+        </div>
       </section>
 
-      <section class="topic" id="method" aria-labelledby="method-title">
-        <div>
-          <h2 id="method-title">Same fold, different timing</h2>
-          <p>Both replays of this towel fold start and finish together. The gripper follows the same path, but in one replay it speeds up earlier. Pause partway through and the towel corners are far apart.</p>
-          <p>With time-indexed action chunks, the policy learns where to move at fixed intervals. Even at the same average speed, a change in timing gives it <strong>different targets for the same path</strong>.</p>
-        </div>
-        <figure>
-          <div class="clip folds">
-            <video aria-label="The same fold starts slower on the left and faster on the right. Eight clips follow. The top row shows robots folding a towel, inserting an earbud and sorting pens. In the middle, people fold a towel and sort objects. The bottom row shows LIBERO tasks with a bowl, coffee pot and drawer. After 0.4 seconds, all eight trails line up at a common starting point." muted controls playsinline preload="none" poster="assets/folds-v5-clear-grid.jpg"><source src="assets/folds-v5-clear-grid.mp4" type="video/mp4"></video>
-            <button type="button" hidden aria-label="Play the fold comparison and eight motion examples"><svg aria-hidden="true" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="white"/><path d="M14 10 27 18 14 26Z" fill="#18181B"/></svg></button>
-          </div>
-          <figcaption>The dots mark equal intervals of time in both replays.</figcaption>
-        </figure>
-      </section>
-
-      <section class="topic" id="distance" aria-labelledby="distance-title">
-        <div>
-          <h2 id="distance-title">Waypoints spaced by distance</h2>
-          <p>ARC takes a stretch of the demonstrated path and places a fixed number of waypoints at equal distances along it. The policy predicts <strong>where to go and when to arrive</strong> at each waypoint.</p>
-          <p>When the gripper slows down, the waypoints stay in place and the time between them grows. ARC changes only the action target. The policy architecture and training loss stay the same.</p>
-        </div>
-        <figure>
-          <div class="illustration" id="distance-example">
-            <div class="clip waypoints">
-              <video aria-label="A gripper reaches for an earbud. ARC marks 25%, 50%, 75% and 100% of the path and shows the elapsed time at each waypoint." muted controls playsinline preload="none" poster="assets/waypoints-v5-timed.jpg"><source src="assets/waypoints-v5-timed.mp4" type="video/mp4"></video>
-              <button type="button" hidden aria-label="Play the ARC waypoint animation for the earbud reach"><svg aria-hidden="true" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="white"/><path d="M14 10 27 18 14 26Z" fill="#18181B"/></svg></button>
+      <div class="chapter">
+        <div class="spread">
+          <section class="topic" id="method" aria-labelledby="method-title">
+            <h2 id="method-title">Why chunk actions by time?</h2>
+            <div>
+              <p>Both towel folds come from the same recording. We made the gripper speed up early in one replay and late in the other. The folds still start and finish together.</p>
+              <p>Look at the towel corners when the clock hits <strong>0.4 seconds</strong>. The robot has followed the same path, yet a policy predicting the next 0.4 seconds of motion gets two different targets.</p>
             </div>
-          </div>
-          <div class="illustration" id="distance-diagram" hidden>
-            <a class="paperLink diagram" href="assets/encoding-paper.png" target="_blank" rel="noopener">
-              <img src="assets/encoding-paper.png" alt="Four steps from Figure 2. Recorded frames are evenly spaced in time. ARC takes the first 3 cm of this example path, interpolates four equally spaced waypoints, and pairs each position with its arrival time." width="1509" height="1156" loading="lazy">
-              <span class="sr">Open the full-size diagram in a new tab.</span>
-            </a>
-          </div>
-          <figcaption><div class="views" role="group" aria-label="Choose a view for Waypoints spaced by distance" hidden>
-        <button type="button" aria-pressed="true" aria-controls="distance-example">Robot video</button>
-        <button type="button" aria-pressed="false" aria-controls="distance-diagram">Chunk diagram</button>
+            <figure>
+              <div class="clip folds"><video muted loop playsinline controls preload="none" poster="assets/folds-v5-clear-grid.jpg" aria-label="The same fold starts slower on the left and faster on the right. Eight clips follow. The top row shows robots folding a towel, inserting an earbud and sorting pens. In the middle, people fold a towel and sort objects. The bottom row shows LIBERO tasks with a bowl, coffee pot and drawer. After 0.4 seconds, all eight trails line up at a common starting point."><source src="assets/folds-v5-clear-grid.mp4" type="video/mp4"></video></div>
+              <figcaption>Dots mark equal time intervals in the two replays.</figcaption>
+            </figure>
+          </section>
+          <section class="topic" id="distance" aria-labelledby="distance-title">
+            <h2 id="distance-title">What if we chunk by distance?</h2>
+            <div>
+              <p>We can give the policy the same stretch of the path in both replays by measuring how far the gripper travels. In the opening figure each chunk covers <strong>9.5 cm</strong>, with waypoints spaced evenly along the way.</p>
+              <p>We still want the robot to slow down as it reaches the earbud. Each waypoint also records the time elapsed since the start of the chunk.</p>
+            </div>
+            <figure>
+              <div class="illustration" id="distance-example">
+                <div class="clip waypoints"><video muted loop playsinline controls preload="none" poster="assets/waypoints-v5-timed.jpg" aria-label="A gripper reaches for an earbud. ARC marks 25%, 50%, 75% and 100% of the path and shows the elapsed time at each waypoint."><source src="assets/waypoints-v5-timed.mp4" type="video/mp4"></video></div>
+              </div>
+              <div class="illustration" id="distance-diagram" hidden>
+                <a class="paperLink diagram" href="assets/encoding-paper.png" target="_blank" rel="noopener">
+                  <img src="assets/encoding-paper.png" alt="Four steps from Figure 2. Recorded frames are evenly spaced in time. ARC takes the first 3 cm of this example path, interpolates four equally spaced waypoints, and pairs each position with its arrival time." width="1509" height="1156" loading="lazy">
+                  <span class="sr">Open the full-size diagram in a new tab.</span>
+                </a>
+              </div>
+              <figcaption>
+                <div class="views" role="group" aria-label="What if we chunk by distance?" hidden>
+                  <button type="button" aria-pressed="true" aria-controls="distance-example">Robot video</button>
+                  <button type="button" aria-pressed="false" aria-controls="distance-diagram">Chunk diagram</button>
+                </div>
+                <span>The last quarter of the reach takes 0.59 seconds.</span><span hidden>Four waypoints, 1 cm apart. The time between them varies.</span>
+              </figcaption>
+            </figure>
+          </section>
+        </div>
+        <div class="spread">
+          <section class="topic" id="coordination" aria-labelledby="coordination-title">
+            <h2 id="coordination-title">Each arm sets its own pace</h2>
+            <div>
+              <p>When one hand holds a corner of the towel and the other folds it over, the two hands travel very different distances. We give <strong>each arm its own waypoints</strong> and interpolate both sequences on a shared clock at rollout.</p>
+              <p>Only position counts toward distance. Each waypoint carries the wrist rotation and gripper opening at that point.</p>
+            </div>
+            <figure>
+              <div class="clip streams"><video muted loop playsinline controls preload="none" poster="assets/streams-v5-photos.jpg" aria-label="ARC uses only the gripper’s 3D position to space waypoints. Each waypoint also stores the gripper’s orientation and opening. The controller interpolates the two arms’ separate waypoint streams at 30 Hz."><source src="assets/streams-v5-photos.mp4" type="video/mp4"></video></div>
+              <figcaption>The controller interpolates both streams at 30 Hz.</figcaption>
+            </figure>
+          </section>
+          <section class="topic" id="pair" aria-labelledby="pair-title">
+            <h2 id="pair-title">How close are the targets?</h2>
+            <div>
+              <p>Take two reaches for an earbud. In each, the left wrist travels 50 cm in about 2.1 seconds. Halfway through the recordings, the two positions are <strong>18.7 cm apart</strong>. Halfway along the paths, they’re <strong>1.8 cm apart</strong>.</p>
+              <p>Across 1,220 pairs of similar motions, ARC reduced the gap by 7–15%. When we gave both motions the same timing, much of ARC’s advantage disappeared.</p>
+            </div>
+            <figure>
+              <div class="illustration" id="pair-example">
+                <a class="paperLink" href="assets/alignment-v5-gaps.png" target="_blank" rel="noopener" title="View the full-size figure">
+                  <img src="assets/alignment-v5-gaps.png" width="1920" height="1080" loading="lazy" alt="Two wrist paths from separate earbud reaches. At half the elapsed time, the wrist positions are 18.7 cm apart. At half the distance, they are 1.8 cm apart. Across 1,220 matched pairs, ARC reduced target separation by 7–15% depending on the training condition.">
+                  <span class="sr">Open the full-size figure in a new tab.</span>
+                </a>
+              </div>
+              <div class="illustration" id="pair-diagram" hidden>
+                <a class="paperLink diagram" href="assets/paths-paper.png" target="_blank" rel="noopener">
+                  <img src="assets/paths-paper.png" alt="Two left-wrist trajectories during earbud insertion. Equal-distance waypoints bring corresponding positions closer than equal-time waypoints. The root-mean-square separation along the paths is 2.2 cm for ARC and 11.7 cm for time-indexed chunks." width="1250" height="880" loading="lazy">
+                  <span class="sr">Open the full-size diagram in a new tab.</span>
+                </a>
+              </div>
+              <figcaption>
+                <div class="views" role="group" aria-label="How close are the targets?" hidden>
+                  <button type="button" aria-pressed="true" aria-controls="pair-example">Halfway points</button>
+                  <button type="button" aria-pressed="false" aria-controls="pair-diagram">Full paths</button>
+                </div>
+                <span>Both paths show the left wrist during earbud insertion.</span><span hidden>The plot reports RMS separation over the full reach.</span>
+              </figcaption>
+            </figure>
+          </section>
+        </div>
       </div>
-            <span>The gripper takes longer to travel the last part of the reach.</span><span hidden>In this example, the four waypoints are 1 cm apart. The time between them varies.</span></figcaption>
-        </figure>
-      </section>
 
-      <section class="topic" id="coordination" aria-labelledby="coordination-title">
-        <div>
-          <h2 id="coordination-title">Two arms, two clocks</h2>
-          <p>One arm can hold a towel still while the other folds it. ARC gives <strong>each arm its own sequence of waypoints</strong>. On our robot, only the distance the gripper travels determines their spacing. Each waypoint carries the wrist orientation and gripper opening.</p>
-          <p>At rollout, the controller puts each arm’s arrival times in order, then interpolates both sequences on a shared clock.</p>
+      <section class="chapter" aria-labelledby="learning-title">
+        <div class="section-head">
+          <h2 id="learning-title">Does closer agreement help the robot?</h2>
+          <a class="text-action" id="experiments" href="assets/experiments-paper.png" target="_blank" rel="noopener">Experiment setup <span aria-hidden="true">↗</span></a>
         </div>
-        <figure>
-          <div class="clip streams">
-            <video aria-label="ARC uses only the gripper’s 3D position to space waypoints. Each waypoint also stores the gripper’s orientation and opening. The controller interpolates the two arms’ separate waypoint streams at 30 Hz." muted controls playsinline preload="none" poster="assets/streams-v5-photos.jpg"><source src="assets/streams-v5-photos.mp4" type="video/mp4"></video>
-            <button type="button" hidden aria-label="Play the two-arm waypoint animation"><svg aria-hidden="true" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="white"/><path d="M14 10 27 18 14 26Z" fill="#18181B"/></svg></button>
+        <p>For each task on our two-arm YAM robot, we trained the same policy twice on the same demonstrations. One version learned from fixed time intervals and the other from ARC.</p>
+          <div class="reel robot" role="group" aria-label="Real robot tasks">
+            <figure>
+              <video muted loop playsinline controls preload="none" poster="assets/demos/earbuds.jpg" aria-label="One gripper holds the case while the other inserts an earbud."><source src="assets/demos/earbuds.mp4" type="video/mp4"></video>
+              <figcaption>Insert earbuds</figcaption>
+            </figure>
+            <figure>
+              <video muted loop playsinline controls preload="none" poster="assets/demos/sorting.jpg" aria-label="The robot picks up a pen and places it in a cup."><source src="assets/demos/sorting.mp4" type="video/mp4"></video>
+              <figcaption>Sort stationery</figcaption>
+            </figure>
+            <figure>
+              <video muted loop playsinline controls preload="none" poster="assets/demos/towels.jpg" aria-label="Both arms fold a yellow towel together."><source src="assets/demos/towels.mp4" type="video/mp4"></video>
+              <figcaption>Fold a towel</figcaption>
+            </figure>
           </div>
-          <figcaption>The two arms can reach the same waypoint number at different times.</figcaption>
-        </figure>
-      </section>
-
-      <figure class="experiments" id="experiments">
-        <a class="paperLink" href="assets/experiments-paper.png" target="_blank" rel="noopener" aria-label="Training in Push-T Pro includes obstacle examples from the circle, pentagon and stick. The triangle only trains in open space and is tested on 30 obstacle layouts. The lower row shows the three LIBERO suites and the YAM robot sorting stationery, inserting earbuds and folding towels. Open the full-size figure.">
-          <img src="assets/experiments-paper.png" width="2833" height="850" loading="lazy" alt="Training in Push-T Pro includes obstacle examples from the circle, pentagon and stick. The triangle only trains in open space and is tested on 30 obstacle layouts. The lower row shows the three LIBERO suites and the YAM robot sorting stationery, inserting earbuds and folding towels.">
-          <svg aria-hidden="true" viewBox="0 0 1450 373"><image href="assets/experiments-paper.png" width="2833" height="850"/></svg>
-          <svg aria-hidden="true" viewBox="1480 86 1353 287"><image href="assets/experiments-paper.png" width="2833" height="850"/></svg>
-          <svg aria-hidden="true" viewBox="0 383 1400 467"><image href="assets/experiments-paper.png" width="2833" height="850"/></svg>
-          <svg aria-hidden="true" viewBox="1430 383 1403 467"><image href="assets/experiments-paper.png" width="2833" height="850"/></svg>
-        </a>
-      </figure>
-
-      <section class="topic" id="results" aria-labelledby="results-title">
-        <div>
-          <h2 id="results-title">Learning one task at a time</h2>
-          <p>We trained a separate policy for each task on a two-arm YAM robot. Switching from time-indexed chunks to ARC improved success and progress on all three tasks. <strong>Towel-folding success more than tripled.</strong></p>
-          <p id="simulation">In simulation, we compared the two ways of chunking actions using the OAT-DP policy. ARC improved success on LIBERO Spatial and LIBERO-10, with a small drop on Goal.</p>
+        <div class="spread">
+          <section class="topic" id="results" aria-labelledby="results-title">
+            <h3 id="results-title">Success rose on all three tasks</h3>
+            <div>
+              <p>With ARC, the robot was <strong>more than three times as likely</strong> to finish folding the towel. Sorting showed the largest gain in percentage points, with success climbing from 23.6% to 59.7%.</p>
+            </div>
+            <figure>
+              <a class="paperLink" href="assets/single-task-paper.png" target="_blank" rel="noopener" title="View the full-size figure">
+                <img src="assets/single-task-paper.png" width="1920" height="1080" loading="lazy" alt="Time-indexed chunks versus ARC. Success rose from 33.3% to 50.0% for earbuds, 23.6% to 59.7% for sorting and 13.9% to 44.4% for towels. With OAT-DP, the changes were +8.3 percentage points on Spatial, −0.9 on Goal and +5.3 on LIBERO-10.">
+                <span class="sr">Open the full-size figure in a new tab.</span>
+              </a>
+              <figcaption>Sorting pools both speed ranges here. The opening figure uses the narrower range.</figcaption>
+            </figure>
+          </section>
+          <section class="topic" id="speed" aria-labelledby="speed-title">
+            <h3 id="speed-title">How much did speed matter?</h3>
+            <div>
+              <p>We widened the range of speeds in the sorting demonstrations while keeping the mean nearly fixed. Average task progress dropped by <strong>4.2 percentage points</strong> with ARC and 20.8 with time-based chunks.</p>
+            </div>
+            <figure>
+              <a class="paperLink" href="assets/mixed-speeds-v5-photo.png" target="_blank" rel="noopener" title="View the full-size figure">
+                <img src="assets/mixed-speeds-v5-photo.png" width="1920" height="1080" loading="lazy" alt="From a narrow to a wide speed range, full success falls from 38.9% to 8.3% for ACT-style chunks and from 66.7% to 52.8% for ARC. Partial success falls from 77.8% to 56.9% and from 91.0% to 86.8%, respectively.">
+                <span class="sr">Open the full-size figure in a new tab.</span>
+              </a>
+              <figcaption>Full SR is the share of successful trials. Partial SR measures progress.</figcaption>
+            </figure>
+          </section>
         </div>
-        <figure>
-          <a class="paperLink" href="assets/single-task-paper.png" target="_blank" rel="noopener" title="View the full-size figure">
-            <img src="assets/single-task-paper.png" width="1920" height="1080" loading="lazy" alt="Time-indexed chunks versus ARC. Success rose from 33.3% to 50.0% for earbuds, 23.6% to 59.7% for sorting and 13.9% to 44.4% for towels. With OAT-DP, the changes were +8.3 percentage points on Spatial, −0.9 on Goal and +5.3 on LIBERO-10.">
-            <span class="sr">Open the full-size figure in a new tab.</span>
-          </a>
-          <figcaption>Sorting combines both speed ranges here. The opening figure uses only the narrower range.</figcaption>
-        </figure>
-      </section>
-
-      <section class="topic" id="speed" aria-labelledby="speed-title">
-        <div>
-          <h2 id="speed-title">Speed in training and at rollout</h2>
-          <p>We varied how fast the demonstrators sorted stationery while keeping their average speed similar. With a wider range of speeds, both policies completed fewer trials. ARC retained <strong>nearly all of its average progress</strong>.</p>
-          <p>We then tested faster execution. Doubling the playback rate barely changed ARC’s success rate. With time-indexed chunks, success fell by half.</p>
-        </div>
-        <figure>
-          <a class="paperLink" href="assets/mixed-speeds-v5-photo.png" target="_blank" rel="noopener" title="View the full-size figure">
-            <img src="assets/mixed-speeds-v5-photo.png" width="1920" height="1080" loading="lazy" alt="From a narrow to a wide speed range, full success falls from 38.9% to 8.3% for ACT-style chunks and from 66.7% to 52.8% for ARC. Partial success falls from 77.8% to 56.9% and from 91.0% to 86.8%, respectively.">
-            <span class="sr">Open the full-size figure in a new tab.</span>
-          </a>
-          <figcaption>The chart compares training data. ACT-style chunks use fixed time intervals. Full SR measures success and partial SR measures progress.</figcaption>
-        </figure>
-      </section>
-
-      <section class="topic" id="multitask" aria-labelledby="multitask-title">
-        <div>
-          <h2 id="multitask-title">One policy for three tasks</h2>
-          <p>Folding a towel takes a long sweep. Inserting an earbud takes small, precise adjustments. Can one policy learn both motions and sort stationery too?</p>
-          <p>With ARC, <strong>one policy matched the three specialists</strong> on average. With time-indexed chunks, the shared policy improved at sorting but struggled with towels and completed no earbud insertions in our tests.</p>
-        </div>
-        <figure>
-          <a class="paperLink" href="assets/multitask-paper.png" target="_blank" rel="noopener" title="View the full-size figure">
-            <img src="assets/multitask-paper.png" width="1920" height="1080" loading="lazy" alt="The two bars for each task compare a separate ARC policy with a shared ARC policy. Averaged equally across tasks, full success was 51.4% with separate ARC policies, 52.8% with one ARC policy and 13.9% with one time-indexed policy.">
-            <span class="sr">Open the full-size figure in a new tab.</span>
-          </a>
-          <figcaption>Each task counts equally in the mean. Full SR measures success and partial SR measures progress.</figcaption>
-        </figure>
-      </section>
-
-      <section class="topic" id="transfer" aria-labelledby="transfer-title">
-        <div>
-          <h2 id="transfer-title">Learning from other embodiments</h2>
-          <p>In Push-T Pro, the triangle trained only in open space. The other three pushers also demonstrated how to navigate obstacles. Adding their obstacle demonstrations <strong>more than quadrupled</strong> the triangle’s mean peak coverage on layouts with obstacles.</p>
-          <p>On the robot, adding human demonstrations more than doubled sorting success when we swapped the cups at test time.</p>
-        </div>
-        <figure>
-          <div class="clip transfer">
-            <video aria-label="In Push-T Pro, co-training raises the triangle pusher’s mean peak coverage from 6.9% to 28.0%. A robot places a blue pen in the pink cup on the left in an illustrative rollout. As the human view replaces the robot view from the bottom up, colored arrows trace where the pink cup and beige mug end up on opposite sides. In a training demonstration, a person places a blue pen in the pink cup on the right. Adding human demonstrations raises robot sorting success with the cups swapped from 11.1% to 27.8%." muted controls playsinline preload="none" poster="assets/transfer-v5-table.jpg"><source src="assets/transfer-v5-table.mp4" type="video/mp4"></video>
-            <button type="button" hidden aria-label="Play the co-training comparison"><svg aria-hidden="true" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="white"/><path d="M14 10 27 18 14 26Z" fill="#18181B"/></svg></button>
+        <p class="bridge">What about speed at test time? We ran the same sorting policies twice as fast without retraining. Success with ARC barely changed (66.7% to 63.9%). With time-based chunks it fell by half (38.9% to 19.4%).</p>
+        <section id="simulation" aria-labelledby="simulation-title">
+          <h3 id="simulation-title">Chunking by distance in simulation</h3>
+          <p>On LIBERO, we trained OAT-DP with both types of chunks. ARC improved success on Spatial and LIBERO-10 and slipped slightly on Goal. Each clip shows one task, with the change in success rate for its whole suite in percentage points.</p>
+          <div class="reel libero" role="group" aria-label="LIBERO task examples and change in success with ARC">
+            <figure>
+              <video muted loop playsinline controls preload="none" poster="assets/demos/bowl.jpg" aria-label="A simulated arm moves the bowl onto a plate."><source src="assets/demos/bowl.mp4" type="video/mp4"></video>
+              <figcaption>Spatial<span>+8.3 pp</span></figcaption>
+            </figure>
+            <figure>
+              <video muted loop playsinline controls preload="none" poster="assets/demos/drawer.jpg" aria-label="A simulated gripper opens a drawer."><source src="assets/demos/drawer.mp4" type="video/mp4"></video>
+              <figcaption>Goal<span class="loss">−0.9 pp</span></figcaption>
+            </figure>
+            <figure>
+              <video muted loop playsinline controls preload="none" poster="assets/demos/pot.jpg" aria-label="A simulated robot turns on a burner and places a moka pot on it."><source src="assets/demos/pot.mp4" type="video/mp4"></video>
+              <figcaption>LIBERO-10<span>+5.3 pp</span></figcaption>
+            </figure>
           </div>
-          <figcaption>Peak coverage measures how much of the target the T covers at its best position. Both comparisons use ARC.</figcaption>
-        </figure>
+        </section>
       </section>
 
-      <section class="topic" id="pair" aria-labelledby="pair-title">
-        <div>
-          <h2 id="pair-title">Why the targets align</h2>
-          <p>We paired motions with similar starting positions, directions and average speeds. Even then, the wrists could be far apart halfway through the recording. At the same fraction of the path, they were often much closer.</p>
-          <p>Across 1,220 pairs, ARC reduced waypoint separation by <strong>7–15%</strong>. When we gave both paths in each pair the same timing profile, much of the gap between the two methods disappeared.</p>
+      <div class="chapter">
+        <div class="spread">
+          <section class="topic" id="multitask" aria-labelledby="multitask-title">
+            <h2 id="multitask-title">One policy for all three tasks</h2>
+            <div>
+              <p>Back on the real robot, we trained one policy to do all three tasks. Could it learn the long sweep of a towel fold alongside the small adjustments needed to fit an earbud into its case?</p>
+              <p>With ARC, the shared policy succeeded <strong>52.8% of the time</strong>, compared with 51.4% for the separate policies. The shared policy trained on time-based chunks averaged 13.9% and never finished an earbud insertion.</p>
+            </div>
+            <figure>
+              <a class="paperLink" href="assets/multitask-paper.png" target="_blank" rel="noopener" title="View the full-size figure">
+                <img src="assets/multitask-paper.png" width="1920" height="1080" loading="lazy" alt="The two bars for each task compare a separate ARC policy with a shared ARC policy. Averaged equally across tasks, full success was 51.4% with separate ARC policies, 52.8% with one ARC policy and 13.9% with one time-indexed policy.">
+                <span class="sr">Open the full-size figure in a new tab.</span>
+              </a>
+              <figcaption>Each task contributes equally to the average.</figcaption>
+            </figure>
+          </section>
+          <section class="topic" id="transfer" aria-labelledby="transfer-title">
+            <h2 id="transfer-title">Learning from people, too</h2>
+            <div>
+              <p>Next we mixed in human demonstrations. The pink cup was on the left in the robot’s sorting examples and on the right in the human ones. With the cups swapped at test time, adding human data raised success from <strong>11.1% to 27.8%</strong>.</p>
+              <p>In Push-T Pro, the triangle trained only in open space. Adding demonstrations from other pushers navigating obstacles raised its mean peak overlap on obstacle layouts from <strong>6.9% to 28.0%</strong>.</p>
+            </div>
+            <figure>
+              <div class="clip transfer"><video muted loop playsinline controls preload="none" poster="assets/transfer-v5-table.jpg" aria-label="In Push-T Pro, co-training raises the triangle pusher’s mean peak coverage from 6.9% to 28.0%. A robot places a blue pen in the pink cup on the left in an illustrative rollout. As the human view replaces the robot view from the bottom up, colored arrows trace where the pink cup and beige mug end up on opposite sides. In a training demonstration, a person places a blue pen in the pink cup on the right. Adding human demonstrations raises robot sorting success with the cups swapped from 11.1% to 27.8%."><source src="assets/transfer-v5-table.mp4" type="video/mp4"></video></div>
+              <figcaption>Both comparisons use ARC. Only the training demonstrations change.</figcaption>
+            </figure>
+          </section>
         </div>
-        <figure>
-          <div class="illustration" id="pair-example">
-            <a class="paperLink" href="assets/alignment-v5-gaps.png" target="_blank" rel="noopener" title="View the full-size figure">
-              <img src="assets/alignment-v5-gaps.png" width="1920" height="1080" loading="lazy" alt="Two wrist paths from separate earbud reaches. At half the elapsed time, the wrist positions are 18.7 cm apart. At half the distance, they are 1.8 cm apart. Across 1,220 matched pairs, ARC reduced target separation by 7–15% depending on the training condition.">
-              <span class="sr">Open the full-size figure in a new tab.</span>
-            </a>
-          </div>
-          <div class="illustration" id="pair-diagram" hidden>
-            <a class="paperLink diagram" href="assets/paths-paper.png" target="_blank" rel="noopener">
-              <img src="assets/paths-paper.png" alt="Two left-wrist trajectories during earbud insertion. Equal-distance waypoints bring corresponding positions closer than equal-time waypoints. The root-mean-square separation along the paths is 2.2 cm for ARC and 11.7 cm for time-indexed chunks." width="1250" height="880" loading="lazy">
-              <span class="sr">Open the full-size diagram in a new tab.</span>
-            </a>
-          </div>
-          <figcaption><div class="views" role="group" aria-label="Choose a view for Why the targets align" hidden>
-        <button type="button" aria-pressed="true" aria-controls="pair-example">Halfway points</button>
-        <button type="button" aria-pressed="false" aria-controls="pair-diagram">Full paths</button>
       </div>
-            <span>The lines compare two reaches at their halfway points. Both use the same scale. The photo illustrates the task.</span><span hidden>The numbers summarize separation over the whole reach. The symbols mark 25%, 50%, 75% and 100% of distance or time.</span></figcaption>
-        </figure>
-      </section>
 
-      <section class="topic" id="analysis" aria-labelledby="analysis-title">
-        <div>
-          <h2 id="analysis-title">Do rollouts follow the demonstrations?</h2>
-          <p>We counted a demonstrated pose as covered when the robot brought both wrists close to their recorded positions at the same time. We also measured how often it visited different parts of the workspace.</p>
-          <p>On earbud insertion and towel folding, ARC <strong>covered more poses</strong> and more closely matched how often demonstrators visited them. This held even when we matched the share of successful rollouts.</p>
+      <div class="chapter conclusion">
+          <section class="topic" id="analysis" aria-labelledby="analysis-title">
+            <h2 id="analysis-title">What did the robot imitate?</h2>
+            <div>
+              <p>A neatly folded towel tells us very little about how the robot got there. We went back through the rollouts and tracked where both wrists went and how often they visited each part of the workspace.</p>
+              <p>For folding and earbud insertion, ARC <strong>reached more of the demonstrated positions</strong> and came closer to matching how often the demonstrators visited them. We saw the same pattern even after matching the proportion of successful trials.</p>
+            </div>
+            <figure>
+              <div class="clip geometry"><video muted loop playsinline controls preload="none" poster="assets/rollouts-v5-geometry.jpg" aria-label="White dots show demonstrated wrist positions. Pink and green dots show rollouts with fixed-time chunks and ARC. Energy distance falls and coverage rises with ARC for both earbuds and towels."><source src="assets/rollouts-v5-geometry.mp4" type="video/mp4"></video></div>
+              <figcaption>White dots mark demonstrated positions. Lower energy distance means the two distributions are closer.</figcaption>
+            </figure>
+          </section>
+      </div>
+
+      <section class="chapter" id="bibtex" aria-labelledby="citation-title">
+        <div class="section-head">
+          <h2 id="citation-title">BibTeX</h2>
+          <button hidden class="text-action" type="button" id="copy" aria-live="polite">Copy BibTeX</button>
         </div>
-        <figure>
-          <div class="clip geometry">
-            <video aria-label="White dots show demonstrated wrist positions. Pink and green dots show rollouts with fixed-time chunks and ARC. Energy distance falls and coverage rises with ARC for both earbuds and towels." muted controls playsinline preload="none" poster="assets/rollouts-v5-geometry.jpg"><source src="assets/rollouts-v5-geometry.mp4" type="video/mp4"></video>
-            <button type="button" hidden aria-label="Play the 3D wrist position comparison"><svg aria-hidden="true" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="white"/><path d="M14 10 27 18 14 26Z" fill="#18181B"/></svg></button>
-          </div>
-          <figcaption>White dots show the demonstrations. Higher coverage and lower energy distance indicate a closer match.</figcaption>
-        </figure>
+        <pre><code id="citation">@misc{punamiya_arc_tokenizer,
+  title  = {{Arc Tokenizer}: Chunking actions by distance enables robust imitation},
+  author = {Punamiya, Ryan and Aphiwetsa, Patcharapong and Gao, Aidan and
+            Cheluva, Aniketh and Kareer, Simar and Aphiwetsa, Pattanan and
+            Hoffman, Judy and Xu, Danfei},
+  url    = {https://arc-tokenizer.github.io/}
+}</code></pre>
       </section>
-
-      <footer>
-        <a href="#top">
-          <svg aria-hidden="true" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17V3m-6 6 6-6 6 6"/></svg>
-          Back to top
-        </a>
-      </footer>
     </main>
     <script src="release-links.js"></script>
-    <script src="main.js?v=release1"></script>
+    <script src="main.js?v=flow14"></script>
   </body>
 </html>
