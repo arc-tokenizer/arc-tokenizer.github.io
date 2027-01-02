@@ -19,7 +19,7 @@
     <meta name="robots" content="noindex, nofollow, noarchive, noimageindex, nosnippet">
     <meta name="theme-color" content="#FFFFFF">
     <link rel="icon" type="image/svg+xml" href="mark.svg?v=blush1">
-    <link rel="stylesheet" href="style.css?v=scroll15">
+    <link rel="stylesheet" href="style.css?v=flow14">
   </head>
   <body>
     <a class="skip" href="#abstract">Skip to abstract</a>
@@ -94,155 +94,86 @@
         </div>
       </section>
 
-      <section class="chapter" id="walkthrough" aria-label="How ARC works">
-        <div class="scroll-run" hidden>
-          <div class="story-stage">
-            <div class="story-nav" role="group" aria-label="Jump to a demonstration">
-              <button type="button" data-start="0"><span>01</span> Timing</button>
-              <button type="button" data-start="400"><span>02</span> Distance</button>
-              <button type="button" data-start="640"><span>03</span> Two arms</button>
+      <div class="chapter">
+        <div class="spread">
+          <section class="topic" id="method" aria-labelledby="method-title">
+            <h2 id="method-title">Why chunk actions by time?</h2>
+            <div>
+              <p>Both towel folds come from the same recording. We made the gripper speed up early in one replay and late in the other. The folds still start and finish together.</p>
+              <p>Look at the towel corners when the clock hits <strong>0.4 seconds</strong>. The robot has followed the same path, yet a policy predicting the next 0.4 seconds of motion gets two different targets.</p>
             </div>
-            <div class="story-body">
-              <div class="story-copy">
-                <div data-step="0" data-land="0">
-                  <h2>Why chunk actions by time?</h2>
-                  <p>Watch the same towel corner in both clips. On the right, we sped up the start of the fold and slowed down the finish. Both clips last <strong>0.90 seconds</strong>.</p>
-                </div>
-                <div data-step="100" data-land="162">
-                  <h2>Stop at 0.40 seconds</h2>
-                  <p>Trace the corner’s path in the image. After 0.40 seconds, it’s <b class="orange">44%</b> of the way there on the left and <b class="blue">76%</b> on the right. Each dot marks a tenth of a second.</p>
-                </div>
-                <div data-step="212" data-land="227">
-                  <h2>One fold gives us two targets</h2>
-                  <p>Line up the starts of those two chunks. Even though the gripper follows the same path, the policy has to predict two different endpoints. Keep scrolling and the corners finish together.</p>
-                </div>
-                <div data-step="294" data-land="380">
-                  <h2>Now change the task</h2>
-                  <p>How much motion fits in <strong>0.40 seconds</strong>? A hand folding a towel, a robot sorting pens and a simulated arm opening a drawer all cover different stretches of their paths.</p>
-                </div>
-                <div data-step="400" data-land="479">
-                  <h2>What if we chunk by distance?</h2>
-                  <p>For this reach, we mark a waypoint every quarter of the way to the earbud. Speed up or slow down along the same path and the <strong>waypoints stay put</strong>.</p>
-                </div>
-                <div data-step="535" data-land="614">
-                  <h2>How does the robot know when to slow down?</h2>
-                  <p>We store the time since the start of the chunk at each waypoint. The last quarter of this reach takes <strong>0.59 seconds</strong>, almost as long as the first three quarters combined.</p>
-                </div>
-                <div data-step="640" data-land="788">
-                  <h2>What about the grip?</h2>
-                  <p>Watch the wrist turn as the gripper picks up the pen. We use 3D position alone to measure distance. Each waypoint <strong>carries the rotation and gripper opening</strong> recorded there.</p>
-                </div>
-                <div data-step="820" data-land="877">
-                  <h2>Each arm sets its own pace</h2>
-                  <p>Back at the towel, the left arm reaches waypoint <strong>4</strong> while the right has only reached <b class="blue">2</b>. We give each arm its own sequence of waypoints and arrival times.</p>
-                </div>
-                <div data-step="935" data-land="988">
-                  <h2>Moving together at rollout</h2>
-                  <p>To run the robot, we interpolate both streams at <strong>30 Hz</strong>. At each tick the controller reads a pose and gripper opening for each arm, even between waypoints.</p>
-                </div>
-              </div>
-              <div class="story-visual">
-                <canvas class="story-frame" width="960" height="540" role="img" aria-label="Robot demonstrations synchronized to scroll position"></canvas>
-              </div>
-              <svg class="story-plot" viewBox="0 0 350 104" aria-hidden="true"></svg>
+            <figure>
+              <div class="clip folds"><video muted loop playsinline controls preload="none" poster="assets/folds-v5-clear-grid.jpg" aria-label="The same fold starts slower on the left and faster on the right. Eight clips follow. The top row shows robots folding a towel, inserting an earbud and sorting pens. In the middle, people fold a towel and sort objects. The bottom row shows LIBERO tasks with a bowl, coffee pot and drawer. After 0.4 seconds, all eight trails line up at a common starting point."><source src="assets/folds-v5-clear-grid.mp4" type="video/mp4"></video></div>
+              <figcaption>Dots mark equal time intervals in the two replays.</figcaption>
+            </figure>
+          </section>
+          <section class="topic" id="distance" aria-labelledby="distance-title">
+            <h2 id="distance-title">What if we chunk by distance?</h2>
+            <div>
+              <p>We can give the policy the same stretch of the path in both replays by measuring how far the gripper travels. In the opening figure each chunk covers <strong>9.5 cm</strong>, with waypoints spaced evenly along the way.</p>
+              <p>We still want the robot to slow down as it reaches the earbud. Each waypoint also records the time elapsed since the start of the chunk.</p>
             </div>
-            <div class="story-tools">
-              <div class="step-nav" role="group" aria-label="Walkthrough controls">
-                <button type="button" class="back-step" aria-label="Previous step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg></button>
-                <span class="step-count" aria-live="polite" aria-atomic="true">01 / 09</span>
-                <button type="button" class="next-step" aria-label="Next step"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+            <figure>
+              <div class="illustration" id="distance-example">
+                <div class="clip waypoints"><video muted loop playsinline controls preload="none" poster="assets/waypoints-v5-timed.jpg" aria-label="A gripper reaches for an earbud. ARC marks 25%, 50%, 75% and 100% of the path and shows the elapsed time at each waypoint."><source src="assets/waypoints-v5-timed.mp4" type="video/mp4"></video></div>
               </div>
-              <span class="scroll-hint"><span aria-hidden="true">↓</span> Scroll to animate</span>
-              <button type="button" class="watch-clips text-action">View videos</button>
-              <a class="text-action skip-story" href="#pair">Skip <span aria-hidden="true">↓</span></a>
-            </div>
-          </div>
+              <div class="illustration" id="distance-diagram" hidden>
+                <a class="paperLink diagram" href="assets/encoding-paper.png" target="_blank" rel="noopener">
+                  <img src="assets/encoding-paper.png" alt="Four steps from Figure 2. Recorded frames are evenly spaced in time. ARC takes the first 3 cm of this example path, interpolates four equally spaced waypoints, and pairs each position with its arrival time." width="1509" height="1156" loading="lazy">
+                  <span class="sr">Open the full-size diagram in a new tab.</span>
+                </a>
+              </div>
+              <figcaption>
+                <div class="views" role="group" aria-label="What if we chunk by distance?" hidden>
+                  <button type="button" aria-pressed="true" aria-controls="distance-example">Robot video</button>
+                  <button type="button" aria-pressed="false" aria-controls="distance-diagram">Chunk diagram</button>
+                </div>
+                <span>The last quarter of the reach takes 0.59 seconds.</span><span hidden>Four waypoints, 1 cm apart. The time between them varies.</span>
+              </figcaption>
+            </figure>
+          </section>
         </div>
-        <div class="clip-mode">
-          <button hidden class="text-action start-scroll" type="button">Scroll through the demonstrations <span aria-hidden="true">↓</span></button>
-          <div class="spread">
-            <section class="topic" id="method" aria-labelledby="method-title">
-              <h2 id="method-title">Why chunk actions by time?</h2>
-              <div>
-                <p>Both towel folds come from the same recording. We made the gripper speed up early in one replay and late in the other. The folds still start and finish together.</p>
-                <p>Look at the towel corners when the clock hits <strong>0.4 seconds</strong>. The robot has followed the same path, yet a policy predicting the next 0.4 seconds of motion gets two different targets.</p>
+        <div class="spread">
+          <section class="topic" id="coordination" aria-labelledby="coordination-title">
+            <h2 id="coordination-title">Each arm sets its own pace</h2>
+            <div>
+              <p>When one hand holds a corner of the towel and the other folds it over, the two hands travel very different distances. We give <strong>each arm its own waypoints</strong> and interpolate both sequences on a shared clock at rollout.</p>
+              <p>Only position counts toward distance. Each waypoint carries the wrist rotation and gripper opening at that point.</p>
+            </div>
+            <figure>
+              <div class="clip streams"><video muted loop playsinline controls preload="none" poster="assets/streams-v5-photos.jpg" aria-label="ARC uses only the gripper’s 3D position to space waypoints. Each waypoint also stores the gripper’s orientation and opening. The controller interpolates the two arms’ separate waypoint streams at 30 Hz."><source src="assets/streams-v5-photos.mp4" type="video/mp4"></video></div>
+              <figcaption>The controller interpolates both streams at 30 Hz.</figcaption>
+            </figure>
+          </section>
+          <section class="topic" id="pair" aria-labelledby="pair-title">
+            <h2 id="pair-title">How close are the targets?</h2>
+            <div>
+              <p>Take two reaches for an earbud. In each, the left wrist travels 50 cm in about 2.1 seconds. Halfway through the recordings, the two positions are <strong>18.7 cm apart</strong>. Halfway along the paths, they’re <strong>1.8 cm apart</strong>.</p>
+              <p>Across 1,220 pairs of similar motions, ARC reduced the gap by 7–15%. When we gave both motions the same timing, much of ARC’s advantage disappeared.</p>
+            </div>
+            <figure>
+              <div class="illustration" id="pair-example">
+                <a class="paperLink" href="assets/alignment-v5-gaps.png" target="_blank" rel="noopener" title="View the full-size figure">
+                  <img src="assets/alignment-v5-gaps.png" width="1920" height="1080" loading="lazy" alt="Two wrist paths from separate earbud reaches. At half the elapsed time, the wrist positions are 18.7 cm apart. At half the distance, they are 1.8 cm apart. Across 1,220 matched pairs, ARC reduced target separation by 7–15% depending on the training condition.">
+                  <span class="sr">Open the full-size figure in a new tab.</span>
+                </a>
               </div>
-              <figure>
-                <div class="clip folds"><video muted loop playsinline controls preload="none" poster="assets/folds-v5-clear-grid.jpg" aria-label="The same fold starts slower on the left and faster on the right. Eight clips follow. The top row shows robots folding a towel, inserting an earbud and sorting pens. In the middle, people fold a towel and sort objects. The bottom row shows LIBERO tasks with a bowl, coffee pot and drawer. After 0.4 seconds, all eight trails line up at a common starting point."><source src="assets/folds-v5-clear-grid.mp4" type="video/mp4"></video></div>
-                <figcaption>Dots mark equal time intervals in the two replays.</figcaption>
-              </figure>
-            </section>
-            <section class="topic" id="distance" aria-labelledby="distance-title">
-              <h2 id="distance-title">What if we chunk by distance?</h2>
-              <div>
-                <p>We can give the policy the same stretch of the path in both replays by measuring how far the gripper travels. In the opening figure each chunk covers <strong>9.5 cm</strong>, with waypoints spaced evenly along the way.</p>
-                <p>We still want the robot to slow down as it reaches the earbud. Each waypoint also records the time elapsed since the start of the chunk.</p>
+              <div class="illustration" id="pair-diagram" hidden>
+                <a class="paperLink diagram" href="assets/paths-paper.png" target="_blank" rel="noopener">
+                  <img src="assets/paths-paper.png" alt="Two left-wrist trajectories during earbud insertion. Equal-distance waypoints bring corresponding positions closer than equal-time waypoints. The root-mean-square separation along the paths is 2.2 cm for ARC and 11.7 cm for time-indexed chunks." width="1250" height="880" loading="lazy">
+                  <span class="sr">Open the full-size diagram in a new tab.</span>
+                </a>
               </div>
-              <figure>
-                <div class="illustration" id="distance-example">
-                  <div class="clip waypoints"><video muted loop playsinline controls preload="none" poster="assets/waypoints-v5-timed.jpg" aria-label="A gripper reaches for an earbud. ARC marks 25%, 50%, 75% and 100% of the path and shows the elapsed time at each waypoint."><source src="assets/waypoints-v5-timed.mp4" type="video/mp4"></video></div>
+              <figcaption>
+                <div class="views" role="group" aria-label="How close are the targets?" hidden>
+                  <button type="button" aria-pressed="true" aria-controls="pair-example">Halfway points</button>
+                  <button type="button" aria-pressed="false" aria-controls="pair-diagram">Full paths</button>
                 </div>
-                <div class="illustration" id="distance-diagram" hidden>
-                  <a class="paperLink diagram" href="assets/encoding-paper.png" target="_blank" rel="noopener">
-                    <img src="assets/encoding-paper.png" alt="Four steps from Figure 2. Recorded frames are evenly spaced in time. ARC takes the first 3 cm of this example path, interpolates four equally spaced waypoints, and pairs each position with its arrival time." width="1509" height="1156" loading="lazy">
-                    <span class="sr">Open the full-size diagram in a new tab.</span>
-                  </a>
-                </div>
-                <figcaption>
-                  <div class="views" role="group" aria-label="What if we chunk by distance?" hidden>
-                    <button type="button" aria-pressed="true" aria-controls="distance-example">Robot video</button>
-                    <button type="button" aria-pressed="false" aria-controls="distance-diagram">Chunk diagram</button>
-                  </div>
-                  <span>The last quarter of the reach takes 0.59 seconds.</span><span hidden>Four waypoints, 1 cm apart. The time between them varies.</span>
-                </figcaption>
-              </figure>
-            </section>
-          </div>
-          <div class="conclusion">
-            <section class="topic" id="coordination" aria-labelledby="coordination-title">
-              <h2 id="coordination-title">Each arm sets its own pace</h2>
-              <div>
-                <p>When one hand holds a corner of the towel and the other folds it over, the two hands travel very different distances. We give <strong>each arm its own waypoints</strong> and interpolate both sequences on a shared clock at rollout.</p>
-                <p>Only position counts toward distance. Each waypoint carries the wrist rotation and gripper opening at that point.</p>
-              </div>
-              <figure>
-                <div class="clip streams"><video muted loop playsinline controls preload="none" poster="assets/streams-v5-photos.jpg" aria-label="ARC uses only the gripper’s 3D position to space waypoints. Each waypoint also stores the gripper’s orientation and opening. The controller interpolates the two arms’ separate waypoint streams at 30 Hz."><source src="assets/streams-v5-photos.mp4" type="video/mp4"></video></div>
-                <figcaption>The controller interpolates both streams at 30 Hz.</figcaption>
-              </figure>
-            </section>
-          </div>
+                <span>Both paths show the left wrist during earbud insertion.</span><span hidden>The plot reports RMS separation over the full reach.</span>
+              </figcaption>
+            </figure>
+          </section>
         </div>
-      </section>
-
-      <div class="chapter conclusion agreement">
-        <section class="topic" id="pair" aria-labelledby="pair-title">
-          <h2 id="pair-title">How close are the targets?</h2>
-          <div>
-            <p>Take two reaches for an earbud. In each, the left wrist travels 50 cm in about 2.1 seconds. Halfway through the recordings, the two positions are <strong>18.7 cm apart</strong>. Halfway along the paths, they’re <strong>1.8 cm apart</strong>.</p>
-            <p>Across 1,220 pairs of similar motions, ARC reduced the gap by 7–15%. When we gave both motions the same timing, much of ARC’s advantage disappeared.</p>
-          </div>
-          <figure>
-            <div class="illustration" id="pair-example">
-              <a class="paperLink" href="assets/alignment-v5-gaps.png" target="_blank" rel="noopener" title="View the full-size figure">
-                <img src="assets/alignment-v5-gaps.png" width="1920" height="1080" loading="lazy" alt="Two wrist paths from separate earbud reaches. At half the elapsed time, the wrist positions are 18.7 cm apart. At half the distance, they are 1.8 cm apart. Across 1,220 matched pairs, ARC reduced target separation by 7–15% depending on the training condition.">
-                <span class="sr">Open the full-size figure in a new tab.</span>
-              </a>
-            </div>
-            <div class="illustration" id="pair-diagram" hidden>
-              <a class="paperLink diagram" href="assets/paths-paper.png" target="_blank" rel="noopener">
-                <img src="assets/paths-paper.png" alt="Two left-wrist trajectories during earbud insertion. Equal-distance waypoints bring corresponding positions closer than equal-time waypoints. The root-mean-square separation along the paths is 2.2 cm for ARC and 11.7 cm for time-indexed chunks." width="1250" height="880" loading="lazy">
-                <span class="sr">Open the full-size diagram in a new tab.</span>
-              </a>
-            </div>
-            <figcaption>
-              <div class="views" role="group" aria-label="How close are the targets?" hidden>
-                <button type="button" aria-pressed="true" aria-controls="pair-example">Halfway points</button>
-                <button type="button" aria-pressed="false" aria-controls="pair-diagram">Full paths</button>
-              </div>
-              <span>Both paths show the left wrist during earbud insertion.</span><span hidden>The plot reports RMS separation over the full reach.</span>
-            </figcaption>
-          </figure>
-        </section>
       </div>
 
       <section class="chapter" aria-labelledby="learning-title">
@@ -373,6 +304,6 @@
       </section>
     </main>
     <script src="release-links.js"></script>
-    <script src="main.js?v=scroll15"></script>
+    <script src="main.js?v=flow14"></script>
   </body>
 </html>
