@@ -43,17 +43,6 @@ showFigure.onclick = () => {
 };
 player.addEventListener('ended', restoreFigure);
 
-const expand = pick('#expand');
-function showAbstract(full) {
-  expand.setAttribute('aria-expanded', String(full));
-  expand.textContent = full ? 'Short version' : 'Full abstract';
-  pick('#paper-abstract').hidden = !full;
-  pick('#summary').hidden = full;
-}
-expand.hidden = false;
-showAbstract(false);
-expand.onclick = () => showAbstract(expand.getAttribute('aria-expanded') !== 'true');
-
 const copy = pick('#copy');
 copy.hidden = false;
 let reset;

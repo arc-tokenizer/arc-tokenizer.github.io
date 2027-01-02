@@ -232,12 +232,7 @@ strong { color: var(--green) }
   text-underline-offset: 4px;
 }
 .text-action:hover { text-decoration-color: currentColor }
-#expand::after { content: " +"; font-weight: 600 }
-#expand[aria-expanded=true]::after { content: " −" }
 #abstract { margin: 20px auto 0 }
-#paper-abstract { column-count: 2; column-gap: var(--flow) }
-#paper-abstract p { break-inside: avoid }
-#paper-abstract p + p { margin-top: 0 }
 .chapter { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line) }
 .spread {
   display: grid;
@@ -304,8 +299,6 @@ figcaption { font-size: 12px; line-height: 1.44; margin-top: 6px; color: var(--q
   .conclusion .topic figure { margin-top: 12px }
   .topic .diagram img { aspect-ratio: auto }
   .views button { padding: 6px 0 }
-  #paper-abstract { column-count: auto }
-  #paper-abstract p + p { margin-top: 8px }
   .chapter { margin-top: 20px; padding-top: 18px }
   #abstract { margin-top: 16px }
 }

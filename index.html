@@ -19,7 +19,7 @@
     <meta name="robots" content="noindex, nofollow, noarchive, noimageindex, nosnippet">
     <meta name="theme-color" content="#FFFFFF">
     <link rel="icon" type="image/svg+xml" href="mark.svg?v=blush1">
-    <link rel="stylesheet" href="style.css?v=flow14">
+    <link rel="stylesheet" href="style.css?v=abstract17">
   </head>
   <body>
     <a class="skip" href="#abstract">Skip to abstract</a>
@@ -83,11 +83,7 @@
       </figure>
 
       <section id="abstract" aria-labelledby="overview">
-        <div class="section-head">
-          <h2 id="overview">Abstract</h2>
-          <button hidden class="text-action" id="expand" type="button" aria-controls="paper-abstract" aria-expanded="false">Full abstract</button>
-        </div>
-        <p id="summary" hidden>A robot learning to fold a towel can see the same motion at many different speeds. Sampling actions at fixed time intervals turns each variation in speed into a different training target. <strong>Arc Tokenizer (ARC)</strong> samples the motion at equal distances and keeps track of when the robot reaches each point. With the same policy and training loss, success across three real-world tasks rose from <strong>28.7% to 53.7%</strong>.</p>
+        <h2 id="overview">Abstract</h2>
         <div id="paper-abstract">
           <p>Imitation learning policies commonly predict chunks of actions sampled at fixed time intervals, which entangles the geometry of a motion with its speed. As a result, two demonstrations of the same path at different speeds supervise the policy with different targets. To address this, we introduce <strong>Arc Tokenizer (ARC)</strong>, a tokenizer that encodes trajectories as waypoints uniformly spaced in distance, separating motion geometry from execution timing. ARC changes only the action target, making it compatible with existing policies without architecture or objective modifications.</p>
           <p>We evaluate ARC on the LIBERO simulation benchmark, a multi-embodiment push-T benchmark with a held-out embodiment, and three real-world bimanual manipulation tasks. Compared with time-indexed action chunks in the same policy, ARC roughly doubles task success on the real robot and improves success on LIBERO by up to 8.3 percentage points. It is also more robust to mixed-speed demonstrations, maintains success when executed at twice the speed, keeps its performance when one policy is trained on all three tasks, and enables more transfer during co-training.</p>
@@ -304,6 +300,6 @@
       </section>
     </main>
     <script src="release-links.js"></script>
-    <script src="main.js?v=flow14"></script>
+    <script src="main.js?v=abstract17"></script>
   </body>
 </html>
